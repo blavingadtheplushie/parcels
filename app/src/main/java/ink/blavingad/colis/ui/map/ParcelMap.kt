@@ -13,6 +13,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import ink.blavingad.colis.data.ParcelStatus
 import kotlinx.serialization.json.*
 import org.maplibre.android.MapLibre
 import org.maplibre.android.camera.CameraUpdateFactory
@@ -22,7 +23,15 @@ import org.maplibre.android.maps.*
 import org.maplibre.android.style.layers.CircleLayer
 import org.maplibre.android.style.layers.PropertyFactory
 
-data class MapPoint(val lat: Double, val lon: Double, val label: String)
+data class MapPoint(
+    val lat: Double,
+    val lon: Double,
+    val label: String,
+    val description: String = "",
+    val location: String = "",
+    val timestamp: Long = 0L,
+    val status: ParcelStatus? = null,
+)
 
 /** Style MapLibre généré à partir du ColorScheme : la carte suit Material You, clair comme sombre. */
 object ThemedMapStyle {

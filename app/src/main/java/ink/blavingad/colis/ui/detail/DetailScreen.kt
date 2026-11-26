@@ -45,6 +45,7 @@ import ink.blavingad.colis.tracking.TrackingRepository
 import ink.blavingad.colis.ui.components.*
 import ink.blavingad.colis.ui.map.MapPoint
 import ink.blavingad.colis.ui.components.CarrierPickerSheet
+import ink.blavingad.colis.ui.components.StepPopup
 import ink.blavingad.colis.ui.map.ParcelMap
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
@@ -98,7 +99,7 @@ fun DetailScreen(id: Long, shared: SharedTransitionScope, anim: AnimatedVisibili
     val carrier = Carriers.byId(p.carrierId) ?: Carriers.auto
     val points = remember(events) {
  events.filter { it.lat != null && it.lon != null }.sortedBy { it.timestamp }
-            .map { MapPoint(it.lat!!, it.lon!!, it.location.orEmpty()) }
+            .map { MapPoint(it.lat!!, it.lon!!, it.location.orEmpty(), it.description, it.location.orEmpty(), it.timestamp, it.status) }
      .fold(mutableListOf<MapPoint>()) { acc, m ->
   if (acc.lastOrNull()?.let { it.lat == m.lat && it.lon == m.lon } != true) acc += m; acc
      }
@@ -406,25 +407,7 @@ private fun FullMapDialog(points: List<MapPoint>, onDismiss: () -> Unit) {
      SmallFloatingActionButton(onClick = onDismiss, modifier = Modifier.align(Alignment.TopStart).statusBarsPadding().padding(16.dp)) {
          Icon(Icons.Rounded.Close, "Close")
      }
-     AnimatedVisibility(
-         selected != null,
-         modifier = Modifier.align(Alignment.BottomCenter),
-         enter = fadeIn() + slideInVertically { it },
-         exit = fadeOut() + slideOutVertically { it },
-     ) {
-         Card(
-      shape = MaterialTheme.shapes.extraLarge,
-      colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-      modifier = Modifier.fillMaxWidth().padding(16.dp).navigationBarsPadding(),
-         ) {
-      Row(Modifier.padding(horizontal = 20.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-          Icon(Icons.Rounded.Place, null, tint = MaterialTheme.colorScheme.primary)
-          Spacer(Modifier.width(12.dp))
-          Text(selected?.label?.ifEmpty { "Stop" }.orEmpty(), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-          IconButton(onClick = { selected = null }) { Icon(Icons.Rounded.Close, "Close") }
-      }
-         }
-     }
+     StepPopup(selected, onDismiss = { selected = null }, modifier = Modifier.align(Alignment.BottomCenter))
         }
     }
 }
