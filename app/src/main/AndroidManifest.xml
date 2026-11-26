@@ -23,13 +23,13 @@
          <category android:name="android.intent.category.LAUNCHER" />
      </intent-filter>
      <!-- Partager un lien / un SMS / un e-mail vers l'app -->
-     <intent-filter android:label="Suivre le colis">
+     <intent-filter android:label="Track parcel">
   <action android:name="android.intent.action.SEND" />
          <category android:name="android.intent.category.DEFAULT" />
          <data android:mimeType="text/plain" />
      </intent-filter>
             <!-- Menu de sélection de texte « Suivre le colis » -->
-     <intent-filter android:label="Suivre le colis">
+     <intent-filter android:label="Track parcel">
   <action android:name="android.intent.action.PROCESS_TEXT" />
          <category android:name="android.intent.category.DEFAULT" />
   <data android:mimeType="text/plain" />
@@ -58,12 +58,12 @@
         </activity>
 
  <receiver android:name=".widget.ParcelsWidgetReceiver" android:exported="true"
-     android:label="Mes colis">
+     android:label="My parcels">
      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
      <meta-data android:name="android.appwidget.provider" android:resource="@xml/parcels_widget_info" />
  </receiver>
  <receiver android:name=".widget.NextParcelWidgetReceiver" android:exported="true"
-     android:label="Prochain colis">
+     android:label="Next parcel">
      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
      <meta-data android:name="android.appwidget.provider" android:resource="@xml/next_parcel_widget_info" />
  </receiver>

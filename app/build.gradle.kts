@@ -5,15 +5,15 @@ plugins {
 }
 
 android {
-    namespace = "fr.colis.tracker"
+    namespace = "ink.blavingad.colis"
     compileSdk = 37
     compileSdkMinor = 2
     defaultConfig {
-        applicationId = "fr.colis.tracker"
+        applicationId = "ink.blavingad.colis"
  minSdk = 26
  targetSdk = 37
-        versionCode = 6
- versionName = "1.5"
+        versionCode = 7
+ versionName = "1.6"
     }
     buildFeatures { compose = true }
     signingConfigs {

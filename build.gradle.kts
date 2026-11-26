@@ -1,4 +1,4 @@
-// Aligne ces versions sur les dernières versions stables proposées par Android Studio.
+// Keep these versions in sync with the latest stable versions offered by Android Studio.
 plugins {
     id("com.android.application") version "9.5.3" apply false
     id("org.jetbrains.kotlin.android") version "2.2.21" apply false
