@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Colis</string>
+    <string name="widget_list_desc">Tous tes colis en cours</string>
+    <string name="widget_next_desc">Le prochain colis et son code de retrait</string>
+</resources>
