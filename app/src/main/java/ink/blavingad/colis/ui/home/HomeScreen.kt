@@ -22,7 +22,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalClipboard
@@ -100,10 +103,20 @@ fun HomeScreen(
         modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
         topBar = {
             LargeFlexibleTopAppBar(
-         title = { Text(if (archived) "Archives" else "My parcels") },
+         title = {
+      if (archived) Text("Archives")
+      else Text("Colis", style = MaterialTheme.typography.displaySmall.copy(
+   fontWeight = FontWeight.Black,
+   brush = Brush.linearGradient(listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.tertiary)),
+      ))
+         },
          subtitle = {
-      val active = list?.count { it.status != ParcelStatus.DELIVERED } ?: 0
-      Text(if (archived) "${list?.size ?: 0} parcels" else "$active active")
+      Text(when {
+   list == null -> "…"
+   archived -> "${list.size} parcels"
+   list.isEmpty() -> "No parcels yet — tap + to add one"
+   else -> homeSummary(list)
+      })
          },
   navigationIcon = {
       if (archived) IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") }
@@ -152,6 +165,16 @@ fun HomeScreen(
           verticalArrangement = Arrangement.spacedBy(10.dp),
           modifier = Modifier.fillMaxSize(),
       ) {
+          if (!archived) item(key = "stats") {
+       val moving = list.count { it.status in setOf(ParcelStatus.UNKNOWN, ParcelStatus.INFO_RECEIVED, ParcelStatus.IN_TRANSIT, ParcelStatus.OUT_FOR_DELIVERY) }
+       val pickup = list.count { it.status == ParcelStatus.AVAILABLE_FOR_PICKUP }
+       val delivered = list.count { it.status == ParcelStatus.DELIVERED }
+       Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    if (moving > 0) StatPill(Icons.Rounded.LocalShipping, "$moving", "in transit", MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer)
+    if (pickup > 0) StatPill(Icons.Rounded.Key, "$pickup", "to pick up", MaterialTheme.colorScheme.tertiaryContainer, MaterialTheme.colorScheme.onTertiaryContainer)
+    if (delivered > 0) StatPill(Icons.Rounded.TaskAlt, "$delivered", "delivered", MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.onSecondaryContainer)
+       }
+   }
           if (!archived) item(key = "filters") {
        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
     Filter.entries.forEach { f ->
@@ -199,6 +222,30 @@ fun HomeScreen(
          onOpen(id)
      },
  )
+    }
+}
+
+private fun homeSummary(l: List<ParcelEntity>): String {
+    val moving = l.count { it.status in setOf(ParcelStatus.UNKNOWN, ParcelStatus.INFO_RECEIVED, ParcelStatus.IN_TRANSIT, ParcelStatus.OUT_FOR_DELIVERY) }
+    val pickup = l.count { it.status == ParcelStatus.AVAILABLE_FOR_PICKUP }
+    val delivered = l.count { it.status == ParcelStatus.DELIVERED }
+    return listOfNotNull(
+        "$moving in transit".takeIf { moving > 0 },
+        "$pickup ready for pickup".takeIf { pickup > 0 },
+        "$delivered delivered".takeIf { delivered > 0 },
+    ).joinToString(" · ").ifEmpty { "Nothing in transit" }
+}
+
+@Composable
+private fun StatPill(icon: ImageVector, value: String, label: String, container: Color, content: Color) {
+    Surface(shape = MaterialTheme.shapes.large, color = container) {
+        Row(
+            Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Icon(icon, null, Modifier.size(18.dp), tint = content)
+            Text("$value $label", style = MaterialTheme.typography.labelLarge, color = content)
+        }
     }
 }
 
