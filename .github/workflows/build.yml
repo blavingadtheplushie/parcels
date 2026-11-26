@@ -33,15 +33,18 @@ jobs:
         id: ver
         run: echo "version=$(grep -oP 'versionName = \"\K[^\"]+' app/build.gradle.kts)" >> "$GITHUB_OUTPUT"
 
+      - name: Rename APK
+        run: mv app/build/outputs/apk/release/app-release.apk parcels-${{ steps.ver.outputs.version }}.apk
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: parcels-apk
-          path: app/build/outputs/apk/release/app-release.apk
+          path: parcels-*.apk
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.ver.outputs.version }}
-          files: app/build/outputs/apk/release/app-release.apk
+          files: parcels-${{ steps.ver.outputs.version }}.apk
           generate_release_notes: true
