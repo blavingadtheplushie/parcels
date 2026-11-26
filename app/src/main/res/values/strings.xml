@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Parcels</string>
+    <string name="app_name">Colis</string>
     <string name="widget_list_desc">All your parcels in progress</string>
     <string name="widget_next_desc">The next parcel and its pickup code</string>
 </resources>

@@ -103,6 +103,7 @@ fun ParcelMap(
     interactive: Boolean,
     modifier: Modifier = Modifier,
     onPointClick: ((MapPoint?) -> Unit)? = null,
+    focusIndex: Int? = null,
 ) {
     val context = LocalContext.current
     val scheme = MaterialTheme.colorScheme
@@ -166,6 +167,14 @@ fun ParcelMap(
             }
         }
         m.addOnMapClickListener(listener)
+    }
+
+    // Étape ciblée par les flèches ‹ › : traveling caméra vers le lieu
+    LaunchedEffect(map, loaded, focusIndex) {
+        val m = map ?: return@LaunchedEffect
+        val i = focusIndex ?: return@LaunchedEffect
+        val p = points.getOrNull(i) ?: return@LaunchedEffect
+        m.easeCamera(CameraUpdateFactory.newLatLngZoom(LatLng(p.lat, p.lon), 12.0), 900)
     }
 
     // Halo « pulsant » sur la position actuelle

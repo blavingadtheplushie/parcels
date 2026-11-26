@@ -45,7 +45,7 @@ import ink.blavingad.colis.tracking.TrackingRepository
 import ink.blavingad.colis.ui.components.*
 import ink.blavingad.colis.ui.map.MapPoint
 import ink.blavingad.colis.ui.components.CarrierPickerSheet
-import ink.blavingad.colis.ui.components.StepPopup
+import ink.blavingad.colis.ui.components.StepCard
 import ink.blavingad.colis.ui.map.ParcelMap
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
@@ -400,14 +400,28 @@ private fun PickupEditor(
 
 @Composable
 private fun FullMapDialog(points: List<MapPoint>, onDismiss: () -> Unit) {
-    var selected by remember { mutableStateOf<MapPoint?>(null) }
+    var selected by remember { mutableStateOf<Int?>(null) }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Box(Modifier.fillMaxSize()) {
-     ParcelMap(points, interactive = true, onPointClick = { selected = it }, modifier = Modifier.fillMaxSize())
+     ParcelMap(
+                points,
+                interactive = true,
+                onPointClick = { p -> selected = p?.let { points.indexOf(it) } },
+                focusIndex = selected,
+                modifier = Modifier.fillMaxSize(),
+     )
      SmallFloatingActionButton(onClick = onDismiss, modifier = Modifier.align(Alignment.TopStart).statusBarsPadding().padding(16.dp)) {
          Icon(Icons.Rounded.Close, "Close")
      }
-     StepPopup(selected, onDismiss = { selected = null }, modifier = Modifier.align(Alignment.BottomCenter))
+     selected?.let { i ->
+         StepCard(
+             index = i,
+             points = points,
+             onSelect = { selected = it },
+             onDismiss = { selected = null },
+             modifier = Modifier.align(Alignment.BottomCenter),
+         )
+     }
         }
     }
 }
