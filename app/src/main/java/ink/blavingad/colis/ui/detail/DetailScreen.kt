@@ -18,6 +18,7 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
+import androidx.compose.material3.pulltorefresh.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -112,10 +113,6 @@ fun DetailScreen(id: Long, shared: SharedTransitionScope, anim: AnimatedVisibili
          title = { Text(p.label ?: carrier.name, maxLines = 1) },
   navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") } },
   actions = {
-      AnimatedContent(vm.refreshing, label = "refresh") { r ->
-          if (r) Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) { LoadingIndicator(Modifier.size(32.dp)) }
-          else IconButton(onClick = { vm.refresh() }) { Icon(Icons.Rounded.Refresh, "Refresh") }
-      }
       IconButton(onClick = {
           val text = "${carrier.name} tracking: ${p.trackingNumber}\n${carrier.urlFor(p.trackingNumber)}"
    context.startActivity(Intent.createChooser(
@@ -142,6 +139,16 @@ fun DetailScreen(id: Long, shared: SharedTransitionScope, anim: AnimatedVisibili
      )
         },
     ) { pad ->
+        val ptr = rememberPullToRefreshState()
+        PullToRefreshBox(
+            isRefreshing = vm.refreshing,
+            onRefresh = { vm.refresh() },
+            state = ptr,
+            indicator = {
+                PullToRefreshDefaults.LoadingIndicator(state = ptr, isRefreshing = vm.refreshing, modifier = Modifier.align(Alignment.TopCenter))
+            },
+            modifier = Modifier.fillMaxSize(),
+        ) {
         val motion = MaterialTheme.motionScheme
         LazyColumn(
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = pad.calculateTopPadding() + 8.dp, bottom = pad.calculateBottomPadding() + 32.dp),
@@ -216,6 +223,7 @@ StatusProgress(p.status)
       modifier = Modifier.animateItem(fadeInSpec = motion.defaultEffectsSpec(), placementSpec = motion.defaultSpatialSpec()))
      }
  }
+        }
     }
 
     if (fullMap) FullMapDialog(points) { fullMap = false }
