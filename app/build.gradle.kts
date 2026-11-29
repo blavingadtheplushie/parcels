@@ -12,8 +12,8 @@ android {
         applicationId = "ink.blavingad.colis"
  minSdk = 26
  targetSdk = 37
-        versionCode = 12
- versionName = "1.11"
+        versionCode = 13
+ versionName = "1.12"
     }
     buildFeatures { compose = true }
     signingConfigs {

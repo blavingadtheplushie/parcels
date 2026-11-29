@@ -26,13 +26,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.*
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
@@ -140,12 +146,30 @@ fun DetailScreen(id: Long, shared: SharedTransitionScope, anim: AnimatedVisibili
         },
     ) { pad ->
         val ptr = rememberPullToRefreshState()
+        // PullToRefreshBox se déclenche sur n'importe quel overscroll : un scroll qui
+        // atteint le sommet de la liste déclencherait un refresh. On bloque sauf si le
+        // geste commence déjà en haut (fix du sample JetNews de Google).
+        val guard = remember {
+            object : NestedScrollConnection {
+                var scrolledInGesture = false
+                override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+                    if (source != NestedScrollSource.UserInput) return Offset.Zero
+                    if (consumed.y > 0f) scrolledInGesture = true
+                    return if (scrolledInGesture && available.y > 0f) available else Offset.Zero
+                }
+                override suspend fun onPreFling(available: Velocity): Velocity {
+                    scrolledInGesture = false
+                    return Velocity.Zero
+                }
+            }
+        }
         PullToRefreshBox(
             isRefreshing = vm.refreshing,
             onRefresh = { vm.refresh() },
             state = ptr,
             indicator = {
-                PullToRefreshDefaults.LoadingIndicator(state = ptr, isRefreshing = vm.refreshing, modifier = Modifier.align(Alignment.TopCenter))
+                PullToRefreshDefaults.LoadingIndicator(state = ptr, isRefreshing = vm.refreshing,
+                    modifier = Modifier.align(Alignment.TopCenter).zIndex(1f).graphicsLayer { translationY = pad.calculateTopPadding().toPx() })
             },
             modifier = Modifier.fillMaxSize(),
         ) {
@@ -153,6 +177,7 @@ fun DetailScreen(id: Long, shared: SharedTransitionScope, anim: AnimatedVisibili
         LazyColumn(
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = pad.calculateTopPadding() + 8.dp, bottom = pad.calculateBottomPadding() + 32.dp),
      verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.fillMaxSize().nestedScroll(guard),
         ) {
      item(key = "header") {
          with(shared) {
