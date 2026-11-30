@@ -12,8 +12,9 @@ android {
         applicationId = "ink.blavingad.colis"
  minSdk = 26
  targetSdk = 37
-        versionCode = 13
- versionName = "1.12"
+        versionCode = 14
+ versionName = "1.13"
+        ndk { abiFilters += listOf("arm64-v8a") }
     }
     buildFeatures { compose = true }
     signingConfigs {
@@ -26,7 +27,12 @@ android {
     }
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
             signingConfig = signingConfigs.getByName("release")
         }
     }
